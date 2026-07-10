@@ -8,6 +8,10 @@ name = "neoshell"
 path = "src/main.rs"
 test = false
 
+[lib]
+name = "neoshell_lib"
+path = "src/lib.rs"
+
 [dependencies]
 libneodos = { path = "../../libneodos" }
 
