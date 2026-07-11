@@ -26,5 +26,5 @@ pub extern "C" fn _start() -> ! {
         syscall::sys_exit(0);
     }
     write_str(b"\r\npowering off...\r\n");
-    syscall::sys_poweroff()
+    syscall::ob_power_shutdown()
 }
