@@ -1,0 +1,13 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# Generated binaries and images
+*.nxe
+*.nxl
+*.nem
+*.bin
+*.img
+*.log
+*.fd
+__pycache__/
