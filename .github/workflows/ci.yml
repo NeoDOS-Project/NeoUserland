@@ -1,0 +1,65 @@
+name: CI
+
+# Compile-only check for the NeoDOS userland, which resolves libneodos and
+# shared libraries through the parent NeoDOS checkout at ../../.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with NeoDOS .github/workflows/ci.yml.
+  RUSTUP_TOOLCHAIN: nightly-2026-12-06
+  NEODEV_REV: b1aa8a5b18a40f051546a53159c6c4ccad7a8ddf
+
+jobs:
+  userbin:
+    name: Build user binaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NeoDOS
+        uses: actions/checkout@v7
+        with:
+          repository: NeoDOS-Project/NeoDOS
+          ref: develop
+          path: neodos
+
+      - name: Checkout NeoUserland
+        uses: actions/checkout@v7
+        with:
+          path: userland
+
+      - name: Mount NeoUserland at userbin/
+        run: |
+          rm -rf neodos/userbin
+          mv userland neodos/userbin
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+          targets: x86_64-unknown-none
+
+      - name: Cache neodev
+        id: cache-neodev
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/neodev
+            ~/.cargo/registry
+          key: neodev-${{ runner.os }}-${{ env.NEODEV_REV }}
+
+      - name: Install neodev
+        if: steps.cache-neodev.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/NeoDOS-Project/NeoDev.git --rev "$NEODEV_REV" --locked
+
+      - name: neodev build --userbin
+        working-directory: neodos
+        run: neodev build --userbin
